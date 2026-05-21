@@ -29,8 +29,15 @@
           <option value="Bartholomebury">Bartholomebury</option>
           <option value="Lebsackbury">Lebsackbury</option>
         </select>
+        <select class="sort-select">
+          <option selected value="name">Name</option>
+          <option value="username">Username</option>
+          <option value="city">City</option>
+          <option value="company">Company</option>
+        </select>
       </div>
       <p id="laoding_state" style="display: none">Loading...</p>
+      <p id="empty_state" style="display: none">No users found.</p>
       <div id="users_container"></div>
     </main>
     <script src="./script.js"></script>
