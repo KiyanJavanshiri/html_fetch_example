@@ -3,11 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./styles.css" />
     <title>Document</title>
   </head>
   <body>
     <main>
       <button id="fetch_btn">Get users</button>
+      <div class="search__container">
+        <input
+          class="search__input"
+          type="text"
+          placeholder="Enter users email,name,address..."
+          name="input_search"
+        />
+        <select class="city-select">
+          <option selected value="all">All cities</option>
+          <option value="Gwenborough">Gwenborough</option>
+          <option value="Wisokyburgh">Wisokyburgh</option>
+          <option value="McKenziehaven">McKenziehaven</option>
+          <option value="South Elvis">South Elvis</option>
+          <option value="Roscoeview">Roscoeview</option>
+          <option value="South Christy">South Christy</option>
+          <option value="Howemouth">Howemouth</option>
+          <option value="Aliyaview">Aliyaview</option>
+          <option value="Bartholomebury">Bartholomebury</option>
+          <option value="Lebsackbury">Lebsackbury</option>
+        </select>
+      </div>
       <p id="laoding_state" style="display: none">Loading...</p>
       <div id="users_container"></div>
     </main>
