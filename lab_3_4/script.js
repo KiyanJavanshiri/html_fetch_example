@@ -8,9 +8,113 @@ const container = document.querySelector("#users-container");
 const searchForm = document.querySelector(".search__form");
 const addUserBtn = document.querySelector(".create__btn");
 
-const renderUsers = (data) => {
-  container.innerHTML = "";
+const renderNotificationModal = (message = "") => {
+  const modalTemplate = document.querySelector("#notification__modal");
+  const modal = modalTemplate.content.cloneNode(true);
 
+  modal.querySelector(".notify__close").addEventListener("click", () => {
+    document.querySelector(".notify").remove();
+  });
+
+  modal.querySelector(".notify__message").textContent = message;
+
+  container.append(modal);
+
+  setTimeout(() => {
+    document.querySelector(".notify")?.remove();
+  }, 2000);
+};
+
+const createUser = async (user) => {
+  try {
+    const response = await fetch(`${API_URL}/users/add`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(user),
+    });
+
+    renderNotificationModal("User created successfully.");
+  } catch (ex) {
+    console.error(ex);
+    renderNotificationModal("something went wrong, try again.");
+  }
+};
+
+const updateUser = async (user, userId) => {
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(user),
+    });
+
+    renderNotificationModal("User updated successfully.");
+  } catch (ex) {
+    console.error(ex);
+    renderNotificationModal("something went wrong, try again.");
+  }
+};
+
+const deleteUser = async (userId) => {
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}`, {
+      method: "DELETE",
+    });
+
+    renderNotificationModal("User deleted successfully.");
+  } catch (ex) {
+    console.error(ex);
+    renderNotificationModal("something went wrong, try again.");
+  }
+};
+
+const renderModal = (data, type) => {
+  const formModalTemplate = document.querySelector("#form__modal");
+  const modal = formModalTemplate.content.cloneNode(true);
+  document.body.style.overflow = "hidden";
+  modal.getElementById("closeModal").addEventListener("click", () => {
+    document.querySelector(".modal").remove();
+    document.body.style.overflow = "";
+  });
+
+  if (type === "edit") {
+    modal.querySelector(".modal__title").textContent = "Edit user";
+    modal.querySelector(".user-form__btn").textContent = "Edit";
+    modal
+      .querySelector("input[name='firstName']")
+      .setAttribute("value", data.firstName);
+    modal
+      .querySelector("input[name='lastName']")
+      .setAttribute("value", data.lastName);
+    modal.querySelector("input[name='age']").setAttribute("value", data.age);
+    modal
+      .querySelector("input[name='email']")
+      .setAttribute("value", data.email);
+  }
+
+  modal.querySelector(".user-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const body = {
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      age: formData.get("age"),
+      email: formData.get("email"),
+    };
+
+    if (type === "edit") {
+      updateUser(body, data.id);
+    } else {
+      createUser(body);
+    }
+
+    document.querySelector(".modal").remove();
+    document.body.style.overflow = "";
+  });
+  container.append(modal);
+};
+
+const renderUsers = (data) => {
   const fragment = document.createDocumentFragment();
   data.users.forEach((user) => {
     const card = document.createElement("div");
@@ -37,67 +141,26 @@ const renderUsers = (data) => {
             </div>
         </div>
         `;
+    card.querySelector(".card__btn--edit").addEventListener("click", () => {
+      renderModal(user, "edit");
+    });
+    card.querySelector(".card__btn--delete").addEventListener("click", () => {
+      const usersAnswer = confirm("Delete this user?");
+
+      if (usersAnswer) {
+        deleteUser(user.id);
+      }
+
+      return;
+    });
     fragment.append(card);
   });
   container.append(fragment);
 };
 
-const renderNotificationModal = (message = "") => {
-  const modalTemplate = document.querySelector("#notification__modal");
-  const modal = modalTemplate.content.cloneNode(true);
-
-  modal.querySelector(".notify__close").addEventListener("click", () => {
-    document.querySelector(".notify").remove();
-  });
-
-  modal.querySelector(".notify__message").textContent = message;
-
-  container.append(modal);
-
-  setTimeout(() => {
-    document.querySelector(".notify").remove();
-  }, 2000);
-};
-
-const createUser = async (user) => {
-  try {
-    const response = await fetch(`${API_URL}/users/add`, {
-      method: "POST",
-      body: JSON.stringify(user),
-    });
-
-    renderNotificationModal("User created successfully.");
-  } catch (ex) {
-    console.error(ex);
-    renderNotificationModal("something went wrong, try again.");
-  }
-};
-
-const renderModal = () => {
-  const formModalTemplate = document.querySelector("#form__modal");
-  const modal = formModalTemplate.content.cloneNode(true);
-  document.body.style.overflow = "hidden";
-  modal.getElementById("closeModal").addEventListener("click", () => {
-    document.querySelector(".modal").remove();
-    document.body.style.overflow = "";
-  });
-  modal.querySelector(".user-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const body = {
-      firstName: formData.get("firstName"),
-      lastName: formData.get("lastName"),
-      age: formData.get("age"),
-      email: formData.get("email"),
-    };
-    createUser(body);
-    document.querySelector(".modal").remove();
-  });
-  container.append(modal);
-};
-
 const fetchGetUsers = async (search = "") => {
   try {
+    container.innerHTML = "";
     loadingText.style.display = "block";
 
     const response = await fetch(
