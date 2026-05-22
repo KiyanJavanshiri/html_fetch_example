@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>Document</title>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="header__content">
+          <button id="fetch-btn" type="button">Get users</button>
+          <div class="header__actions">
+            <form class="search__form">
+              <input
+                class="search__field"
+                type="text"
+                placeholder="search..."
+              />
+              <button class="search__btn" type="submit">Search</button>
+            </form>
+            <button class="create__btn">Add user</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="container">
+        <p id="loading-text" style="display: none">Loading...</p>
+        <div id="users-container" class="users__list"></div>
+      </div>
+    </main>
+    <template id="form__modal">
+      <div class="modal" id="userModal">
+        <div class="modal__overlay"></div>
+
+        <div class="modal__content">
+          <button class="modal__close" id="closeModal">&times;</button>
+
+          <h2 class="modal__title">Create User</h2>
+
+          <form class="user-form">
+            <div class="user-form__group">
+              <label>First Name</label>
+              <input type="text" name="firstName" required />
+            </div>
+
+            <div class="user-form__group">
+              <label>Last Name</label>
+              <input type="text" name="lastName" required />
+            </div>
+
+            <div class="user-form__group">
+              <label>Age</label>
+              <input type="number" name="age" min="1" required />
+            </div>
+
+            <div class="user-form__group">
+              <label>Email</label>
+              <input type="email" name="email" required />
+            </div>
+
+            <button type="submit" class="user-form__btn">Create</button>
+          </form>
+        </div>
+      </div>
+    </template>
+    <template id="notification__modal">
+      <div class="notify">
+        <div class="notify__overlay"></div>
+
+        <div class="notify__content">
+          <div class="notify__body">
+            <p class="notify__message"></p>
+          </div>
+
+          <button class="notify__close">&times;</button>
+        </div>
+      </div>
+    </template>
+    <script src="./script.js"></script>
+  </body>
+</html>
